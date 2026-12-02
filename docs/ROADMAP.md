@@ -67,6 +67,12 @@ Order of work for aligning this dashboard with the hub house style (live-greekpo
 - ~~Protection of every hourly list of a line (batch 32, D49)~~; repair runs 2026-07-10 and 2026-11-08
 - Later, if `data_size.py` warns (first load over 150 KB, years away): split the daily cash of the core by year
 
+## Maintenance (from 2 Dec 2026, owner's decision)
+
+- ~~Greek price backup from ADMIE (batch 33, D50)~~; repair run 2026-11-21 → 2026-11-22 after the upload
+- ~~Methodology window as in BESS / Gas (batch 33, D51)~~
+- From now on **maintenance**: no new features; fix only what breaks or goes missing. The ideas below stay listed for whenever the owner wants them.
+
 ## Checks with a date
 
 - ~~Verify the 25-hour day of 25 Oct (K07)~~: it was cut to 24 hours; fixed in batch 10 (D26). After the upload: fetch 25 Oct again (Actions → Run workflow, start and end 2026-10-25)

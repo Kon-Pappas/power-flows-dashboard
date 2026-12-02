@@ -106,6 +106,9 @@ const i18n = {
         locale: "en-GB",
         load: { title: "System Initialization", g1: "Data fetching", g2: "Building views", s1: "Reading the data", ready: "Dashboard is ready!", error: "The data could not be loaded. Reload the page in a few minutes." },
         source: "Data source: IPTO (SCADA & ISP) & ENTSO-E (MCPs)",
+        priceSrcAdmie: "Greek price {hours}: from ADMIE (backup source), because ENTSO-E has not published it. Coupling with Bulgaria and Italy is not measured in these hours.",
+        priceSrcAllHours: "for the whole day",
+        priceSrcHours: "in hours {w}",
         lastUpdate: "Last update:",
         lastUpdateMobile: "Updated:",
         nextUpdate: "Next update:",
@@ -234,6 +237,9 @@ const i18n = {
         locale: "el-GR",
         load: { title: "Εκκίνηση", g1: "Λήψη δεδομένων", g2: "Προετοιμασία προβολών", s1: "Ανάγνωση δεδομένων", ready: "Το dashboard είναι έτοιμο!", error: "Τα δεδομένα δεν φορτώθηκαν. Ανανεώστε τη σελίδα σε λίγα λεπτά." },
         source: "Πηγή δεδομένων: ΑΔΜΗΕ (SCADA & ISP) & ENTSO-E",
+        priceSrcAdmie: "Τιμή Ελλάδας {hours}: από τον ΑΔΜΗΕ (εφεδρική πηγή), γιατί δεν τη δημοσίευσε το ENTSO-E. Η σύζευξη με Βουλγαρία και Ιταλία δεν μετριέται στις ώρες αυτές.",
+        priceSrcAllHours: "για όλη την ημέρα",
+        priceSrcHours: "στις ώρες {w}",
         lastUpdate: "Τελευταία ενημέρωση:",
         lastUpdateMobile: "Ενημέρωση:",
         nextUpdate: "Επόμενη ενημέρωση:",
@@ -441,13 +447,13 @@ const methodologyData = {
                 shortItems: [
                     ["Scope:", "the five interconnections with Albania, Bulgaria, Italy, North Macedonia and Turkey; the flow to Crete is not a cross-border flow and is not included."],
                     ["Clock:", "every hourly figure is in Greek time. Prices and the ISP schedule, which the market publishes in Central European Time (one hour behind), are shifted by one hour so that each hour shows the measured flow, the schedule and the price of the same real hour; hour 00–01 takes the last market hour of the previous day."],
-                    ["Sources:", "ADMIE's SCADA & ISP reports; ENTSO-E day-ahead prices and transfer capacities (NTC). Updated daily; the last 5 days are re-checked each run to catch late publications."],
+                    ["Sources:", "ADMIE's SCADA & ISP reports; ENTSO-E day-ahead prices and transfer capacities (NTC); when ENTSO-E has no Greek price for some hours, ADMIE's day-ahead price (backup, noted on the day). Updated daily; the last 5 days are re-checked each run to catch late publications."],
                     ["Pending data:", "a day without SCADA yet is marked ⚠ and excluded from Month-to-Date totals until complete."]
                 ],
                 items: [
                     ["Scope:", "the five interconnections with Albania, Bulgaria, Italy, North Macedonia and Turkey; the flow to Crete is not a cross-border flow and is not included."],
                     ["Clock:", "every hourly figure is in Greek time. Prices and the ISP schedule, which the market publishes in Central European Time (one hour behind), are shifted by one hour so that each hour shows the measured flow, the schedule and the price of the same real hour; hour 00–01 takes the last market hour of the previous day."],
-                    ["Sources:", "physical flow data is fetched daily from ADMIE's official SCADA & ISP reports; Day-Ahead Market Clearing Prices (MCPs) and day-ahead forecasted transfer capacities (NTC) from ENTSO-E."],
+                    ["Sources:", "physical flow data is fetched daily from ADMIE's official SCADA & ISP reports; Day-Ahead Market Clearing Prices (MCPs) and day-ahead forecasted transfer capacities (NTC) from ENTSO-E. When ENTSO-E has not published the Greek price for some hours, those hours take ADMIE's hourly day-ahead price as a backup (the same source as Greek Power Live and BESS; rounded, within about 0.5 €/MWh of ENTSO-E); the day shows a note, coupling with Bulgaria and Italy is not measured in those hours, and the ENTSO-E price replaces it once published."],
                     ["Updates:", "daily via a scheduled job. The last 5 days are re-checked on every run to catch late publications and corrections."],
                     ["Data Completeness:", "SCADA for a given day is published by ADMIE the following morning; until then, that day is marked ⚠, its Cash Flow shown as \"n/a\", and it is excluded from Month-to-Date totals so incomplete data can't distort monthly aggregates.", "m-complete"]
                 ]
@@ -527,13 +533,13 @@ const methodologyData = {
                 shortItems: [
                     ["Πεδίο:", "οι πέντε διασυνδέσεις με Αλβανία, Βουλγαρία, Ιταλία, Β. Μακεδονία και Τουρκία· η ροή προς Κρήτη δεν είναι διασυνοριακή και δεν περιλαμβάνεται."],
                     ["Ώρα:", "όλα τα ωριαία στοιχεία είναι σε ώρα Ελλάδας. Οι τιμές και το πρόγραμμα ISP, που η αγορά δίνει σε ώρα Κεντρικής Ευρώπης (μία ώρα πίσω), μετατοπίζονται κατά μία ώρα, ώστε κάθε ώρα να δείχνει τη μετρημένη ροή, το πρόγραμμα και την τιμή της ίδιας πραγματικής ώρας· η ώρα 00–01 παίρνει την τελευταία ώρα αγοράς της προηγούμενης ημέρας."],
-                    ["Πηγές:", "αναφορές SCADA & ISP του ΑΔΜΗΕ· τιμές ημερήσιας αγοράς και ικανότητα μεταφοράς (NTC) από το ENTSO-E. Ενημέρωση καθημερινά· οι τελευταίες 5 ημέρες επανελέγχονται σε κάθε τρέξιμο για καθυστερημένες δημοσιεύσεις."],
+                    ["Πηγές:", "αναφορές SCADA & ISP του ΑΔΜΗΕ· τιμές ημερήσιας αγοράς και ικανότητα μεταφοράς (NTC) από το ENTSO-E· όταν λείπει η ελληνική τιμή σε κάποιες ώρες, η τιμή ημερήσιας αγοράς του ΑΔΜΗΕ (εφεδρική, με σημείωση στην ημέρα). Ενημέρωση καθημερινά· οι τελευταίες 5 ημέρες επανελέγχονται σε κάθε τρέξιμο για καθυστερημένες δημοσιεύσεις."],
                     ["Εκκρεμή δεδομένα:", "μια ημέρα χωρίς SCADA ακόμα σημειώνεται με ⚠ και εξαιρείται από τα μηνιαία σύνολα μέχρι να ολοκληρωθεί."]
                 ],
                 items: [
                     ["Πεδίο:", "οι πέντε διασυνδέσεις με Αλβανία, Βουλγαρία, Ιταλία, Β. Μακεδονία και Τουρκία· η ροή προς Κρήτη δεν είναι διασυνοριακή και δεν περιλαμβάνεται."],
                     ["Ώρα:", "όλα τα ωριαία στοιχεία είναι σε ώρα Ελλάδας. Οι τιμές και το πρόγραμμα ISP, που η αγορά δίνει σε ώρα Κεντρικής Ευρώπης (μία ώρα πίσω), μετατοπίζονται κατά μία ώρα, ώστε κάθε ώρα να δείχνει τη μετρημένη ροή, το πρόγραμμα και την τιμή της ίδιας πραγματικής ώρας· η ώρα 00–01 παίρνει την τελευταία ώρα αγοράς της προηγούμενης ημέρας."],
-                    ["Πηγές:", "τα δεδομένα φυσικής ροής αντλούνται καθημερινά από τις επίσημες αναφορές SCADA & ISP του ΑΔΜΗΕ· οι Τιμές Εκκαθάρισης Ημερήσιας Αγοράς (MCPs) και η ικανότητα μεταφοράς επόμενης ημέρας (NTC) από το ENTSO-E."],
+                    ["Πηγές:", "τα δεδομένα φυσικής ροής αντλούνται καθημερινά από τις επίσημες αναφορές SCADA & ISP του ΑΔΜΗΕ· οι Τιμές Εκκαθάρισης Ημερήσιας Αγοράς (MCPs) και η ικανότητα μεταφοράς επόμενης ημέρας (NTC) από το ENTSO-E. Όταν το ENTSO-E δεν έχει δημοσιεύσει την ελληνική τιμή σε κάποιες ώρες, οι ώρες αυτές παίρνουν την ωριαία τιμή ημερήσιας αγοράς του ΑΔΜΗΕ ως εφεδρική πηγή (την ίδια με το Greek Power Live και το BESS· στρογγυλεμένη, έως περίπου 0,5 €/MWh από το ENTSO-E)· η ημέρα δείχνει σημείωση, η σύζευξη με Βουλγαρία και Ιταλία δεν μετριέται στις ώρες αυτές, και η τιμή του ENTSO-E την αντικαθιστά όταν δημοσιευτεί."],
                     ["Ενημερώσεις:", "καθημερινά μέσω προγραμματισμένης διαδικασίας. Οι τελευταίες 5 ημέρες επανελέγχονται σε κάθε τρέξιμο για καθυστερημένες δημοσιεύσεις και διορθώσεις."],
                     ["Πληρότητα δεδομένων:", "το SCADA μιας ημέρας δημοσιεύεται από τον ΑΔΜΗΕ το επόμενο πρωί· μέχρι τότε, η ημέρα σημειώνεται με ⚠, το Ταμείο της εμφανίζεται ως «μ/δ», και εξαιρείται από τα μηνιαία σύνολα ώστε ελλιπή δεδομένα να μην τα αλλοιώνουν.", "m-complete"]
                 ]
@@ -639,10 +645,10 @@ function renderMethodology() {
     const shortBtn = document.getElementById('modalModeShortBtn');
     const detailedBtn = document.getElementById('modalModeDetailedBtn');
     const active = 'bg-acc-400 text-slate-900';
-    const inactive = 'text-slate-300 hover:text-white';
+    const inactive = 'text-slate-400 hover:text-slate-200';      // D51: όπως στα BESS και Gas
     if (shortBtn && detailedBtn) {
-        shortBtn.className = `flex-1 py-1.5 rounded-md text-sm font-semibold transition ${methodologyMode === 'short' ? active : inactive}`;
-        detailedBtn.className = `flex-1 py-1.5 rounded-md text-sm font-semibold transition ${methodologyMode === 'detailed' ? active : inactive}`;
+        shortBtn.className = `flex-1 px-3 py-1.5 rounded-md text-xs font-semibold transition ${methodologyMode === 'short' ? active : inactive}`;
+        detailedBtn.className = `flex-1 px-3 py-1.5 rounded-md text-xs font-semibold transition ${methodologyMode === 'detailed' ? active : inactive}`;
     }
 }
 
@@ -1283,7 +1289,32 @@ function renderCharts() {
     renderCountryTab();
     renderSatTab();
     updateDayZeroNotes(dayData);
+    updatePriceSrcNote(dayData);
     updateDataNotice(dayData);
+}
+
+// D50: ημέρα με ελληνική τιμή από τον ΑΔΜΗΕ (εφεδρική πηγή) σε κάποιες ώρες → μικρή γκρι σημείωση στις καρτέλες
+// που δείχνουν τιμές (Ωριαία, Arbitrage, Ημέρα διασυνδέσεων). Παλιά αρχεία χωρίς το πεδίο: τίποτα.
+function priceSrcWindows(idx) {
+    const hh = (k) => `${String(k).padStart(2, '0')}:00`;
+    const out = [];
+    idx.slice().sort((a, b) => a - b).forEach((k) => {
+        const last = out[out.length - 1];
+        if (last && last[1] === k) last[1] = k + 1; else out.push([k, k + 1]);
+    });
+    return out.map(([a, b]) => `${hh(a)}–${hh(b)}`).join(', ');
+}
+function updatePriceSrcNote(dayData) {
+    const t = i18n[currentLang];
+    const idx = (dayData && dayData.PriceSrc && dayData.PriceSrc.GR_admie) || [];
+    const all = dayData && idx.length >= (dayData.Hourly || []).length;
+    const text = idx.length ? t.priceSrcAdmie.replace('{hours}', all ? t.priceSrcAllHours : t.priceSrcHours.replace('{w}', priceSrcWindows(idx))) : '';
+    ['hourlyPriceNote', 'arbPriceNote', 'satPriceNote'].forEach((id) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.textContent = text;
+        el.classList.toggle('hidden', !text);
+    });
 }
 
 // Pill πληρότητας στην κεφαλίδα (D14): σχήμα και τόνοι όπως το pill του live· κρυφό στο MTD.

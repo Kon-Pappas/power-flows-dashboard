@@ -26,6 +26,7 @@ The **transfer capacity (NTC)** of every border comes from the ENTSO-E Transpare
 
 - **IPTO / ADMIE**: SCADA (actual flows) and ISP (scheduled flows), daily files.
 - **ENTSO-E Transparency Platform**: day-ahead prices for Greece, Bulgaria and Italy; transfer capacity (NTC) of all five borders.
+- **ADMIE day-ahead prices** (backup, Greece only): for the hours where ENTSO-E has no Greek price; the day shows a note and coupling is not measured in those hours (`docs/DECISIONS.md`, D50).
 
 ## How it updates
 

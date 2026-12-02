@@ -251,6 +251,43 @@ with mock.patch.object(U, "log", lambda m: None):
     d = mk_day([None] * 24, [None] * 24, [None] * 24); U.merge_market_lists(d, mk_day([4] * 25, [0.0] * 25, [90.0] * 25))
     check("σύζευξη: παλιά ημέρα με 25 ώρες δεν ανακατεύεται με 24", d["Market"]["BG"]["cpl"] == [None] * 24)
 
+# 17. Τιμή ΕΛ από τον ΑΔΜΗΕ όταν λείπει από το ENTSO-E (D50)
+ADM21 = {k + 1: v for k, v in enumerate([190.0, 186.9, 179.6, 175.9, 173.3, 171.4, 173.9, 181.9, 191.3, 52.0, 0.0, 0.0,
+                                          0.0, 0.0, 0.0, 122.4, 198.6, 208.4, 191.2, 194.0, 186.0, 208.3, 204.6, 199.8])}
+with mock.patch.object(U, "log", lambda m: None), mock.patch.object(U, "admie_dam_prices", lambda d: dict(ADM21)):
+    h, used = U.fill_gr_from_admie("2026-11-21", [190.7] + [None] * 23)
+    check("ΑΔΜΗΕ: 21 Νοε, 1 ώρα από το ENTSO-E μένει (190,7), οι 23 που λείπουν από τον ΑΔΜΗΕ",
+          h[0] == 190.7 and h[1] == 186.9 and h[23] == 199.8 and used == list(range(1, 24)))
+    h, used = U.fill_gr_from_admie("2026-11-21", [100.0] * 24)
+    check("ΑΔΜΗΕ: πλήρης ημέρα από το ENTSO-E → καμία αλλαγή", h == [100.0] * 24 and used == [])
+with mock.patch.object(U, "log", lambda m: None), mock.patch.object(U, "admie_dam_prices", lambda d: {1: 50.0, 3: 70.0}):
+    h, used = U.fill_gr_from_admie("2026-11-21", [None, None, None, 80.0])
+    check("ΑΔΜΗΕ: έχει μόνο κάποιες από τις ώρες → αυτές, οι άλλες μένουν κενές",
+          h == [50.0, None, 70.0, 80.0] and used == [0, 2])
+
+
+def price_day(gr, src=None):
+    d = {"Date": "2026-11-21", "Totals": {"SCADA": {}, "ISP": {}},
+         "Hourly": [{"MCP_GR": v, "MCP_BG": 100.0, "MCP_IT": 100.0} for v in gr]}
+    if src:
+        d["PriceSrc"] = {"GR_admie": src}
+    return d
+
+
+with mock.patch.object(U, "log", lambda m: None):
+    m = U.merge_with_old(price_day([10.0, 20.0, 30.0], [1, 2]), price_day([10.0, 21.0, None]))
+    check("συγχώνευση: ώρα του ΑΔΜΗΕ ενώ υπήρχε του ENTSO-E → του ENTSO-E (21,0)· πηγή ΑΔΜΗΕ μόνο η ώρα 3",
+          U.series(m, "MCP_GR") == [10.0, 21.0, 30.0] and m["PriceSrc"] == {"GR_admie": [2]})
+    m = U.merge_with_old(price_day([11.0, 22.0, 33.0]), price_day([10.0, 20.0, 30.0], [1, 2]))
+    check("συγχώνευση: το ENTSO-E δημοσίευσε την ημέρα → αντικαθιστά τον ΑΔΜΗΕ, χωρίς πηγή ΑΔΜΗΕ",
+          U.series(m, "MCP_GR") == [11.0, 22.0, 33.0] and "PriceSrc" not in m)
+    m = U.merge_with_old(price_day([190.7] + [None] * 23), price_day([190.7] + [150.0] * 23, list(range(1, 24))))
+    check("συγχώνευση: ούτε ENTSO-E ούτε ΑΔΜΗΕ τώρα → μένουν οι παλιές του ΑΔΜΗΕ, με την πηγή τους",
+          U.series(m, "MCP_GR") == [190.7] + [150.0] * 23 and m["PriceSrc"] == {"GR_admie": list(range(1, 24))})
+q_gr = [100.0] * 4 + [None] * 4
+check("σύζευξη: ώρα με τιμή ΕΛ μόνο από τον ΑΔΜΗΕ (χωρίς τέταρτα) → άγνωστη (None)",
+      U.coupling_by_hour(q_gr, [100.0] * 8, 2) == [(4, 0.0), (None, None)])
+
 # 15. Η ανάλυση δεν αλλάζει τις ημέρες που της δίνονται (D48: οι ίδιες ημέρες γράφονται μετά στους μήνες)
 import copy as _copy, json as _json
 _days = [ntc_day([[0, 166]], [[0, 50]])]

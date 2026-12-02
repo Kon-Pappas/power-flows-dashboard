@@ -42,6 +42,13 @@ SCADA_FIELDS = ["SCADA_Net", "SCADA_AL", "SCADA_BG", "SCADA_IT", "SCADA_MK", "SC
 ISP_FIELDS = ["ISP_Net"]
 MCP_FIELDS = ["MCP_GR", "MCP_BG", "MCP_IT"]
 
+# D50: εφεδρική πηγή της ΕΛΛΗΝΙΚΗΣ τιμής όταν λείπουν ώρες από το ENTSO-E: το endpoint του ΑΔΜΗΕ που χρησιμοποιούν
+# και το live-greekpower και το BESS (D100 εκεί). Ωριαίες τιμές (στρογγυλεμένες, έως ±0,5 €/MWh από το ENTSO-E),
+# ανά ημέρα Ελλάδας: «hr» k = η ώρα που λήγει στις k:00. Μόνο για την Ελλάδα· ΒΓ / ΙΤ μόνο από το ENTSO-E.
+IPTO_DAM = ("https://iptoanalytics-api.admie.gr/iptoanalytics/api/ipto?endpoint=https:%2F%2Fmarket-public-api.admie.gr"
+            "%2Frestws%2Fportal%2Fdayaheadmarket%2F{d}")
+ADMIE_DAM_CACHE = {}
+
 # Η ενημέρωση ξεκινά ΜΟΝΟ από το εξωτερικό cron-job.org, κάθε μέρα στις 07:02 ώρα Ελλάδος (D05).
 # Αν αλλάξει η ώρα στο cron-job.org, αλλάζει και εδώ (το «Επόμενη ενημέρωση» της σελίδας βγαίνει από αυτήν).
 ATHENS = ZoneInfo("Europe/Athens")
@@ -612,6 +619,62 @@ def to_list(arr):
     return [None if v is None else float(round(float(v), 2)) for v in arr]
 
 
+def admie_dam_prices(date_str):
+    """{hr: τιμή} της ελληνικής ημέρας date_str από τον ΑΔΜΗΕ (hr 1…23/24/25 = η ώρα που λήγει στις hr:00).
+    Κενό dict αν δεν υπάρχει ή αποτύχει (D50). Μία αίτηση ανά ημέρα."""
+    if date_str in ADMIE_DAM_CACHE:
+        return ADMIE_DAM_CACHE[date_str]
+    out = {}
+    res = http_get(IPTO_DAM.format(d=date_str.replace("-", "")), headers={"User-Agent": "Mozilla/5.0"}, what="ΑΔΜΗΕ τιμές ΕΛ")
+    if res is not None and getattr(res, "ok", False):
+        try:
+            for it in res.json().get("items", []):
+                if it.get("country") != "GR" or it.get("hr") is None or it.get("value") in (None, ""):
+                    continue
+                out.setdefault(int(it["hr"]), float(it["value"]))
+        except (ValueError, TypeError, AttributeError) as e:
+            log(f"   ! ΑΔΜΗΕ τιμές ΕΛ: μη αναγνώσιμη απάντηση ({type(e).__name__})")
+            out = {}
+    ADMIE_DAM_CACHE[date_str] = out
+    return out
+
+
+def fill_gr_from_admie(date_str, hourly):
+    """D50: συμπληρώνει ΜΟΝΟ τις ώρες της ελληνικής τιμής που λείπουν από το ENTSO-E, ανά ώρα (όπως D47 / D49).
+    Επιστρέφει (νέα λίστα, δείκτες ωρών από τον ΑΔΜΗΕ). Οι ώρες μας είναι ήδη ώρες Ελλάδας: δείκτης k = hr k+1
+    (και στις ημέρες 23 / 25 ωρών μετράμε από τα μεσάνυχτα Ελλάδας, όπως ο ΑΔΜΗΕ)."""
+    miss = [k for k, v in enumerate(hourly) if v is None]
+    if not miss:
+        return hourly, []
+    prices = admie_dam_prices(date_str)
+    out, used = list(hourly), []
+    for k in miss:
+        v = prices.get(k + 1)
+        if v is not None:
+            out[k] = round(v, 2)
+            used.append(k)
+    if used:
+        log(f"   → {date_str}: τιμή ΕΛ από τον ΑΔΜΗΕ σε {len(used)} από {len(miss)} ώρες που έλειπαν από το ENTSO-E (D50)")
+    else:
+        log(f"   ! {date_str}: ούτε ο ΑΔΜΗΕ έχει τις {len(miss)} ώρες της τιμής ΕΛ που λείπουν")
+    return out, used
+
+
+def compare_admie_entsoe(date_str, hourly):
+    """Μόνο ενημερωτικό: όταν λείπει έστω μία ώρα δεν τρέχει (εκεί ήδη ρωτήθηκε ο ΑΔΜΗΕ). Καλείται για την πιο
+    πρόσφατη πλήρη ημέρα κάθε τρεξίματος, ώστε το log να δείχνει πόσο απέχει ο ΑΔΜΗΕ από το ENTSO-E."""
+    try:
+        prices = admie_dam_prices(date_str)
+        pairs = [(v, prices.get(k + 1)) for k, v in enumerate(hourly) if v is not None and prices.get(k + 1) is not None]
+        if not pairs:
+            log(f"   i Έλεγχος ΑΔΜΗΕ ↔ ENTSO-E {date_str}: ο ΑΔΜΗΕ δεν απάντησε")
+            return
+        d = [abs(a - b) for a, b in pairs]
+        log(f"   i Έλεγχος ΑΔΜΗΕ ↔ ENTSO-E {date_str}: μέγιστη διαφορά {max(d):.2f} €/MWh, μέση {sum(d) / len(d):.2f} ({len(d)} ώρες)")
+    except Exception as e:
+        log(f"   i Έλεγχος ΑΔΜΗΕ ↔ ENTSO-E {date_str}: παραλείφθηκε ({type(e).__name__})")
+
+
 # ---------------------------------------------------------------------------
 # Επεξεργασία μιας ημέρας
 # ---------------------------------------------------------------------------
@@ -700,6 +763,9 @@ def process_day(date_str):
         "MCP_BG": fetch_entsoe_mcp(date_str, "BG"),
         "MCP_IT": fetch_entsoe_mcp(date_str, "IT"),
     }
+    # D50: ώρες της ελληνικής τιμής που λείπουν από το ENTSO-E → από τον ΑΔΜΗΕ. Η σύζευξη ΔΕΝ μετριέται σε αυτές
+    # (θέλει τέταρτα ακριβή στο λεπτό· ο ΑΔΜΗΕ δίνει ωριαία, στρογγυλεμένα): μένει «άγνωστη» (None).
+    mcp["MCP_GR"], gr_admie = fill_gr_from_admie(date_str, mcp["MCP_GR"])
 
     day = {
         "Date": date_str,
@@ -732,6 +798,8 @@ def process_day(date_str):
         exp_h, imp_h = fetch_entsoe_ntc(date_str, c)
         m["ntc_exp"], m["ntc_imp"] = rle(exp_h), rle(imp_h)
 
+    if gr_admie:
+        day["PriceSrc"] = {"GR_admie": gr_admie}      # D50: ώρες (δείκτες) με ελληνική τιμή από τον ΑΔΜΗΕ
     day["Flags"] = compute_flags(day)
     return day
 
@@ -835,6 +903,23 @@ def merge_with_old(new, old):
         for f in ISP_FIELDS:
             set_series(new, f, series(old, f))
 
+    # D50: ώρα που τώρα ήρθε από τον ΑΔΜΗΕ, ενώ η αποθηκευμένη είχε τιμή του ENTSO-E → κρατάμε του ENTSO-E
+    if same_hours:
+        new_adm = set((new.get("PriceSrc") or {}).get("GR_admie") or [])
+        old_adm = set((old.get("PriceSrc") or {}).get("GR_admie") or [])
+        new_s, old_s = series(new, "MCP_GR"), series(old, "MCP_GR")
+        back = [k for k in sorted(new_adm) if k not in old_adm and old_s[k] is not None]
+        if back:
+            for k in back:
+                new_s[k] = old_s[k]
+            set_series(new, "MCP_GR", new_s)
+            log(f"   → {d}: κρατάω την τιμή ΕΛ του ENTSO-E σε {len(back)} ώρες αντί του ΑΔΜΗΕ")
+            rest = sorted(new_adm - set(back))
+            if rest:
+                new["PriceSrc"] = {"GR_admie": rest}
+            else:
+                new.pop("PriceSrc", None)
+
     for f in MCP_FIELDS:
         new_s, old_s = series(new, f), series(old, f)
         if len(old_s) != len(new_s):
@@ -842,6 +927,11 @@ def merge_with_old(new, old):
         if n_valid(new_s) < len(new_s) and prices_plausible(old_s) and n_valid(old_s) > n_valid(new_s):
             log(f"   → {d}: κρατάω τις προηγούμενες τιμές {f} (η νέα λήψη ήταν ελλιπής)")
             set_series(new, f, old_s)
+            if f == "MCP_GR":                         # D50: μαζί και η πηγή τους
+                if old.get("PriceSrc"):
+                    new["PriceSrc"] = old["PriceSrc"]
+                else:
+                    new.pop("PriceSrc", None)
 
     if same_hours:
         merge_market_lists(new, old)
@@ -962,6 +1052,13 @@ if __name__ == "__main__":
         if d in by_date:
             new_day = merge_with_old(new_day, by_date[d])
         by_date[d] = new_day
+
+    # D50: ένας έλεγχος ανά τρέξιμο, στην πιο πρόσφατη ημέρα με πλήρη τιμή ΕΛ από το ENTSO-E
+    for d in sorted(dates_to_fetch, reverse=True):
+        x = by_date.get(d)
+        if x and not x.get("PriceSrc") and all(v is not None for v in series(x, "MCP_GR")):
+            compare_admie_entsoe(d, series(x, "MCP_GR"))
+            break
 
     result = sorted(by_date.values(), key=lambda x: x["Date"], reverse=True)
     # Η πληρότητα ξαναϋπολογίζεται για ΟΛΟ το ιστορικό σε κάθε εκτέλεση (D13)
