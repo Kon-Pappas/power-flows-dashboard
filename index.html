@@ -442,7 +442,8 @@
         // Tabs όπως στο live (D14): ένα accent για όλα τα tabs, χωρίς ειδικό χρώμα για το MTD
         var currentTab = 'totals';
         // D29 (H06): στο κινητό η ετικέτα μπορεί να πιάσει δύο γραμμές· ποτέ οριζόντια κύλιση
-        const TAB_BASE = 'tab-btn flex items-center justify-center text-xs max-[340px]:text-[11px] md:text-base font-bold rounded-lg md:rounded-none h-12 w-full transition whitespace-normal md:whitespace-nowrap leading-tight text-center px-2 max-[340px]:px-1 border md:border-0 md:border-b-2 cursor-pointer ';
+        // D52: στα tablet (768–1279 px) οι τίτλοι αναδιπλώνονται αντί να επικαλύπτονται (πριν: md:whitespace-nowrap + md:text-base), όπως στα BESS / Gas
+        const TAB_BASE = 'tab-btn flex items-center justify-center text-xs max-[340px]:text-[11px] md:text-sm lg:text-base font-bold rounded-lg md:rounded-none min-h-12 py-1 w-full transition whitespace-normal leading-tight text-center px-2 max-[340px]:px-1 border md:border-0 md:border-b-2 cursor-pointer ';
         const TAB_ON = 'bg-acc-400 text-slate-900 border-acc-400 md:bg-transparent md:text-acc-400 md:border-b-acc-400';
         const TAB_OFF = 'bg-slate-800 text-slate-400 border-slate-700 hover:text-white md:bg-transparent md:border-transparent md:hover:text-acc-200';
         const TABS = { totals: ['tabBtnTotals', 'viewTotals'], hourly: ['tabBtnHourly', 'viewHourly'], arbitrage: ['tabBtnArbitrage', 'viewArbitrage'], mtd: ['tabBtnMTD', 'viewMTD'], country: ['tabBtnCountry', 'viewCountry'], sat: ['tabBtnSat', 'viewSat'] };

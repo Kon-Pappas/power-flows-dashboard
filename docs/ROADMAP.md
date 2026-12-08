@@ -72,6 +72,7 @@ Order of work for aligning this dashboard with the hub house style (live-greekpo
 - ~~Greek price backup from ADMIE (batch 33, D50)~~; repair run 2026-11-21 → 2026-11-22 after the upload
 - ~~Methodology window as in BESS / Gas (batch 33, D51)~~
 - From now on **maintenance**: no new features; fix only what breaks or goes missing. The ideas below stay listed for whenever the owner wants them.
+- ~~Tabs overlapping on tablets (batch 34, D52)~~
 
 ## Checks with a date
 
