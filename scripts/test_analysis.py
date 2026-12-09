@@ -288,6 +288,40 @@ q_gr = [100.0] * 4 + [None] * 4
 check("σύζευξη: ώρα με τιμή ΕΛ μόνο από τον ΑΔΜΗΕ (χωρίς τέταρτα) → άγνωστη (None)",
       U.coupling_by_hour(q_gr, [100.0] * 8, 2) == [(4, 0.0), (None, None)])
 
+# 18. Η γραμμή στο 0 για ώρες μέσα στη μέρα (D53), όπως η ΕΛ–ΙΤ στις 7 Δεκ 2026, 03:00–09:00
+def it_zero_hours(d, hours, ntc=500, none_at=()):
+    dd = make_day(d)
+    for i, h in enumerate(dd["Hourly"]):
+        if i in hours:
+            h["SCADA_IT"] = 0.0
+        if i in none_at:
+            h["SCADA_IT"] = None
+        h["NTC_EXP_IT"] = ntc
+        h["NTC_IMP_IT"] = ntc
+    return dd
+
+
+def zh(days, d):
+    return [f for f in A.build(days)["days"][d] if f["type"] == "zero_hours"]
+
+
+base = make_day("2026-12-06")
+z = zh([base, it_zero_hours("2026-12-07", range(3, 9))], "2026-12-07")
+check("μηδέν μέσα στη μέρα: ΕΛ–ΙΤ 03:00–09:00, 6 ώρες, NTC 500 MW", len(z) == 1 and z[0]["line"] == "IT"
+      and z[0]["windows"] == [{"from": "03:00", "to": "09:00", "hours": 6}] and z[0]["hours"] == 6 and z[0]["ntc_mw"] == 500, str(z))
+check("μηδέν μέσα στη μέρα: 2 ώρες δεν φτάνουν", zh([base, it_zero_hours("2026-12-07", (5, 6))], "2026-12-07") == [])
+z = zh([base, it_zero_hours("2026-12-07", list(range(2, 6)) + list(range(12, 15)))], "2026-12-07")
+check("μηδέν μέσα στη μέρα: δύο διαστήματα σε ένα γεγονός (02–06, 12–15)", len(z) == 1
+      and [w["from"] + "–" + w["to"] for w in z[0]["windows"]] == ["02:00–06:00", "12:00–15:00"] and z[0]["hours"] == 7, str(z))
+check("μηδέν μέσα στη μέρα: ώρα χωρίς μέτρηση κόβει το διάστημα",
+      zh([base, it_zero_hours("2026-12-07", (3, 4, 6, 7), none_at=(5,))], "2026-12-07") == [])
+check("μηδέν μέσα στη μέρα: NTC 0 σε κάποια ώρα → χωρίς NTC στο κείμενο (το λέει το γεγονός NTC)",
+      zh([base, it_zero_hours("2026-12-07", range(3, 9), ntc=0)], "2026-12-07")[0]["ntc_mw"] is None)
+zero_prev = it_zero_hours("2026-12-06", range(24))
+check("μηδέν μέσα στη μέρα: όχι στη μέρα επανεκκίνησης (τη λέει η σημείωση D36)",
+      zh([base, zero_prev, it_zero_hours("2026-12-08", range(0, 10))], "2026-12-08") == [])
+check("μηδέν μέσα στη μέρα: όχι σε ολόκληρη μέρα στο μηδέν", zh([base, zero_prev], "2026-12-06") == [])
+
 # 15. Η ανάλυση δεν αλλάζει τις ημέρες που της δίνονται (D48: οι ίδιες ημέρες γράφονται μετά στους μήνες)
 import copy as _copy, json as _json
 _days = [ntc_day([[0, 166]], [[0, 50]])]

@@ -166,7 +166,8 @@ const i18n = {
                 to: { AL: "Albania", BG: "Bulgaria", IT: "Italy", MK: "North Macedonia", TR: "Turkey", gr: "Greece" },
                 limitation: "{L}: probable capacity limitation towards {to} at {cap} MW, {w} ({n}), against an observed limit of {lim} MW (estimate).",
                 ntcReduced: "{L}: reduced transfer capacity (NTC): {parts}.", ntcPart: "towards {to} {v}, {w} (usually {u} MW)",
-                ntcZero: "{L}: zero transfer capacity (NTC 0 MW) {d} all day.", bothDirs: "in both directions", toward: "towards {to}",
+                ntcZero: "{L}: zero transfer capacity (NTC 0 MW) {d} all day.",
+                zeroHours: "{L}: zero flow (0 MW) {w} ({h}).", zeroHoursNtc: "{L}: zero flow (0 MW) {w} ({h}), while transfer capacity (NTC) was at least {n} MW.", bothDirs: "in both directions", toward: "towards {to}",
                 limNtc: " (up to {p}% of the day-ahead NTC, {n} MW)" },
         hh: { title: "Hour by hour", sub: "Positive = imports, negative = exports. Bars: measured flow; line: schedule.",
               subToday: "Positive = imports, negative = exports. Schedule only (line); the measured flow arrives tomorrow.",
@@ -297,7 +298,8 @@ const i18n = {
                 to: { AL: "Αλβανία", BG: "Βουλγαρία", IT: "Ιταλία", MK: "Β. Μακεδονία", TR: "Τουρκία", gr: "Ελλάδα" },
                 limitation: "{L}: πιθανός περιορισμός ικανότητας προς {to} στα {cap} MW, {w} ({n}), έναντι παρατηρούμενου ορίου {lim} MW (εκτίμηση).",
                 ntcReduced: "{L}: μειωμένη ικανότητα μεταφοράς (NTC): {parts}.", ntcPart: "προς {to} {v}, {w} (συνήθως {u} MW)",
-                ntcZero: "{L}: μηδενική ικανότητα μεταφοράς (NTC 0 MW) {d} όλη τη μέρα.", bothDirs: "και στις δύο κατευθύνσεις", toward: "προς {to}",
+                ntcZero: "{L}: μηδενική ικανότητα μεταφοράς (NTC 0 MW) {d} όλη τη μέρα.",
+                zeroHours: "{L}: ροή 0 MW {w} ({h}).", zeroHoursNtc: "{L}: ροή 0 MW {w} ({h}), ενώ η ικανότητα μεταφοράς (NTC) ήταν τουλάχιστον {n} MW.", bothDirs: "και στις δύο κατευθύνσεις", toward: "προς {to}",
                 limNtc: " (έως {p}% του NTC επόμενης ημέρας, {n} MW)" },
         hh: { title: "Ώρα με την ώρα", sub: "Θετικό = εισαγωγή, αρνητικό = εξαγωγή. Μπάρες: μετρημένη ροή· γραμμή: πρόγραμμα.",
               subToday: "Θετικό = εισαγωγή, αρνητικό = εξαγωγή. Μόνο το πρόγραμμα (γραμμή)· η μετρημένη ροή έρχεται αύριο.",
@@ -1711,6 +1713,9 @@ function factSentences(f) {
                 .replace('{w}', x.windows.map(w => `${w.from}–${w.to}`).join(', ')).replace('{u}', fmtN(x.usual_mw, 0));
         }).join(currentLang === 'el' ? '· ' : '; '))];
         case 'ntc_zero': return [S.ntcZero.replace('{L}', L).replace('{d}', f.dirs.length === 2 ? S.bothDirs : S.toward.replace('{to}', S.to[f.dirs[0] === 'to_gr' ? 'gr' : f.line]))];
+        // D53: η γραμμή στο 0 για ώρες μέσα στη μέρα
+        case 'zero_hours': return [(f.ntc_mw ? S.zeroHoursNtc : S.zeroHours).replace('{L}', L).replace('{w}', wins(f.windows))
+            .replace('{h}', dur(f.hours)).replace('{n}', fmtN(f.ntc_mw || 0, 0))];
         case 'deviation': return [S.deviation.replace('{mw}', fmtN(f.mw, 0)).replace('{p90}', fmtN(f.p90_mw, 0))];
         default: return [];      // zero_start / restart: γράφονται ως σημείωση μηδενικής ροής (D36)
     }

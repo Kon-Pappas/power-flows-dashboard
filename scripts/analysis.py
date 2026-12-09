@@ -25,7 +25,8 @@ ZERO_MW = 1.0              # μηδενική ροή: |ροή| < 1 MW
 USUAL_DAYS = 30            # «παρατηρούμενο όριο» (D35) = P95 της ΠΡΟΓΡΑΜΜΑΤΙΣΜΕΝΗΣ ροής, ίδια κατεύθυνση, 30 ημέρες
 USUAL_PCT = 95
 DEV_PCT = 90               # «εξαιρετική απόκλιση» από το πρόγραμμα: πάνω από το P90 των 30 ημερών
-MIN_HISTORY_NEW_MAX = 30   # νέο μέγιστο μόνο αφού υπάρχουν τουλάχιστον 30 ημέρες πριν
+MIN_HISTORY_NEW_MAX = 30
+ZERO_RUN_H = 3             # D53: μηδενική ροή μέσα στη μέρα: τουλάχιστον 3 συνεχόμενες ώρες με |ροή| < 1 MW   # νέο μέγιστο μόνο αφού υπάρχουν τουλάχιστον 30 ημέρες πριν
 FIRST_DEC_DAYS = 7         # «πρώτη αποσύζευξη μετά από Ν ημέρες πλήρους σύζευξης»
 PLATEAU_HOURS = 3          # D39: ≥ 3 ώρες κορεσμού με ίδιο ακριβώς πρόγραμμα (±3 MW) …
 PLATEAU_TOL = 3.0
@@ -69,6 +70,22 @@ def has_scada(day):
 
 def is_zero_day(day, c):
     return has_scada(day) and all(abs(h.get("SCADA_" + c) or 0) < ZERO_MW for h in day["Hourly"])
+
+
+def zero_runs(day, c):
+    """D53: διαστήματα ≥ ZERO_RUN_H συνεχόμενων ωρών με μετρημένη ροή |ροή| < 1 MW → [(αρχή, τέλος)], τέλος αποκλειστικό.
+    Ώρα χωρίς μέτρηση κόβει το διάστημα (δεν ξέρουμε ότι ήταν 0)."""
+    out, start = [], None
+    vals = [h.get("SCADA_" + c) for h in day["Hourly"]] + [None]
+    for i, v in enumerate(vals):
+        if v is not None and abs(v) < ZERO_MW:
+            if start is None:
+                start = i
+        else:
+            if start is not None and i - start >= ZERO_RUN_H:
+                out.append((start, i))
+            start = None
+    return out
 
 
 # ---------------------------------------------------------------------------
@@ -278,6 +295,21 @@ def day_facts(day, history):
                 elif not is_zero_day(day, c) and is_zero_day(prev, c):
                     first = next(i for i, h in enumerate(day["Hourly"]) if abs(h.get("SCADA_" + c) or 0) >= ZERO_MW)
                     facts.append({"type": "restart", "line": c, "hour": hhmm(first), "score": 90})
+            # D53: η γραμμή στο 0 για ώρες μέσα σε μια μέρα που ΔΕΝ είναι μέρα μηδενισμού ή επανεκκίνησης (αυτές τις
+            # λένε οι σημειώσεις μηδενικής ροής, D36). NTC: το μικρότερο των δύο κατευθύνσεων στις ώρες αυτές, αν είναι γνωστό
+            # και θετικό σε όλες (αλλιώς το λέει το γεγονός NTC, D41)
+            restart_today = prev is not None and has_scada(prev) and is_zero_day(prev, c)
+            if not is_zero_day(day, c) and not restart_today:
+                runs = zero_runs(day, c)
+                if runs:
+                    ntc = [min(a, b) if a is not None and b is not None else None
+                           for a, b in zip(ntc_of(day, c, "to_n"), ntc_of(day, c, "to_gr"))]
+                    inside = [ntc[i] for a, b in runs for i in range(a, b)]
+                    ntc_min = min(inside) if inside and all(v is not None for v in inside) else None
+                    facts.append({"type": "zero_hours", "line": c,
+                                  "windows": [{"from": hhmm(a), "to": hhmm(b), "hours": b - a} for a, b in runs],
+                                  "hours": sum(b - a for a, b in runs),
+                                  "ntc_mw": r0(ntc_min) if ntc_min else None, "score": 85})
             # νέο μέγιστο της περιόδου, ανά κατεύθυνση
             past = [x for x in history if has_scada(x)]
             if len(past) >= MIN_HISTORY_NEW_MAX:
