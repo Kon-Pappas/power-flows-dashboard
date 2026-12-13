@@ -520,7 +520,7 @@ const methodologyData = {
                 items: [
                     ["Data:", "SCADA is published as provisional by ADMIE and may be revised. ISP is a schedule, not a measurement of physical delivery."],
                     ["Valuation:", "the arbitrage cash flow values every border at the Greek price, not bilateral settlement, and does not reflect transmission fees or individual contracts. The congestion rent is an estimate from public data, not the amount the system operators actually collect."],
-                    ["Transfer capacity (NTC):", "available from 1 Oct 2026 (and 1–15 Jun 2026); ENTSO-E has gaps for some days and borders (e.g. Turkey 19–24 Oct 2026). Days without NTC use the observed limit and the estimate. The final schedule is compared with the day-ahead NTC."],
+                    ["Transfer capacity (NTC):", "available for the whole period (from 1 Apr 2026); ENTSO-E has gaps for some days and borders (e.g. Turkey 28 Nov–3 Dec 2026). Days without NTC use the observed limit and the estimate. The final schedule is compared with the day-ahead NTC."],
                     ["Nature:", "an independent analysis of open data by a single analyst. It is not an official position of ADMIE, ENTSO-E or any other organisation."]
                 ]
             }
@@ -606,7 +606,7 @@ const methodologyData = {
                 items: [
                     ["Δεδομένα:", "το SCADA δημοσιεύεται ως προσωρινό από τον ΑΔΜΗΕ και μπορεί να αναθεωρηθεί. Το ISP είναι πρόγραμμα, όχι μέτρηση πραγματικής παράδοσης."],
                     ["Αποτίμηση:", "το ταμείο του arbitrage αποτιμά κάθε σύνορο με την τιμή της Ελλάδας, όχι με διμερή διακανονισμό, και δεν αντανακλά τέλη μεταφοράς ή μεμονωμένα συμβόλαια. Το έσοδο συμφόρησης είναι εκτίμηση από δημόσια δεδομένα, όχι το ποσό που εισπράττουν πράγματι οι διαχειριστές."],
-                    ["Ικανότητα μεταφοράς (NTC):", "διαθέσιμη από 1 Οκτ 2026 (και 1–15 Ιουν 2026)· το ENTSO-E έχει κενά για κάποιες ημέρες και σύνορα (π.χ. Τουρκία 19–24 Οκτ 2026). Οι ημέρες χωρίς NTC χρησιμοποιούν το παρατηρούμενο όριο και την εκτίμηση. Το τελικό πρόγραμμα συγκρίνεται με το NTC επόμενης ημέρας."],
+                    ["Ικανότητα μεταφοράς (NTC):", "διαθέσιμη για όλη την περίοδο (από 1 Απρ 2026)· το ENTSO-E έχει κενά για κάποιες ημέρες και σύνορα (π.χ. Τουρκία 28 Νοε–3 Δεκ 2026). Οι ημέρες χωρίς NTC χρησιμοποιούν το παρατηρούμενο όριο και την εκτίμηση. Το τελικό πρόγραμμα συγκρίνεται με το NTC επόμενης ημέρας."],
                     ["Φύση:", "πρόκειται για ανεξάρτητη ανάλυση ανοιχτών δεδομένων από έναν αναλυτή. Δεν αποτελεί επίσημη θέση του ΑΔΜΗΕ, του ENTSO-E ή άλλου οργανισμού."]
                 ]
             }

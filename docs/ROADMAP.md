@@ -73,6 +73,8 @@ Order of work for aligning this dashboard with the hub house style (live-greekpo
 - ~~Methodology window as in BESS / Gas (batch 33, D51)~~
 - From now on **maintenance**: no new features; fix only what breaks or goes missing. The ideas below stay listed for whenever the owner wants them.
 - ~~Tabs overlapping on tablets (batch 34, D52)~~
+- ~~Line at zero for hours inside a day (batch 36, D53)~~
+- ~~History from 1 Apr 2026 (13 Dec 2026, D54)~~: runs 2026-04-01 → 04-07 (test), 04-08 → 04-30, 05-01 → 05-31 a repair run 05-12 → 05-25 (ENTSO-E timeouts) and repeat runs for the NTC of Turkey (19–24 Oct found, 29 Nov–3 Dec still missing at ENTSO-E); methodology text in batch 37
 
 ## Checks with a date
 

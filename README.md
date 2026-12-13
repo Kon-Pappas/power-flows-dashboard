@@ -28,6 +28,10 @@ The **transfer capacity (NTC)** of every border comes from the ENTSO-E Transpare
 - **ENTSO-E Transparency Platform**: day-ahead prices for Greece, Bulgaria and Italy; transfer capacity (NTC) of all five borders.
 - **ADMIE day-ahead prices** (backup, Greece only): for the hours where ENTSO-E has no Greek price; the day shows a note and coupling is not measured in those hours (`docs/DECISIONS.md`, D50).
 
+## History
+
+The data start on **1 April 2026** (flows, schedule, prices and NTC for every day). April and May were added on 13 Dec 2026 by manual runs of the workflow (`docs/DECISIONS.md`, D54).
+
 ## How it updates
 
 `scripts/update_flows.py` runs once a day at **07:02 Athens time**, started by an external cron-job.org call to the GitHub Actions workflow `Daily Power Flows Fetcher` (the workflow has no schedule of its own). Each run re-fetches the last five days and writes the data **by month** (D46, D48):
@@ -38,7 +42,7 @@ The **transfer capacity (NTC)** of every border comes from the ENTSO-E Transpare
 - `data/analysis_core.json`: the interconnection analysis of the whole history without the daily facts (cash per country, line status, saturation, line ceilings), which feeds *By country*; see `docs/DECISIONS.md`, D34;
 - `data/meta.json`: time of the run and of the next one, read by the hub page.
 
-The page downloads the manifest, the core and only the month it shows (≈41 KB gzip on a first visit, at most ≈65 KB); another month is downloaded when the visitor picks a day or a month in it.
+The page downloads the manifest, the core and only the month it shows (≈51 KB gzip on a first visit, at most ≈76 KB); another month is downloaded when the visitor picks a day or a month in it.
 
 After every fetch the workflow prints the size of the data files (`scripts/data_size.py`; you can also run it yourself: `python3 scripts/data_size.py`).
 
