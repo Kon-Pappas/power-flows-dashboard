@@ -76,13 +76,18 @@ scripts/update_flows.py    data pipeline (Python)
 scripts/analysis.py        interconnection analysis
 scripts/split_data.py      monthly data files: reads and writes them (D46, D48)
 scripts/data_size.py       size of what a visitor downloads
+scripts/probe_capacity.py  prints what ENTSO-E publishes on transfer capacity (manual workflow, writes nothing)
+scripts/test_*.py          checks run by the workflow before every fetch (no network)
 data/                      data files written by the pipeline
-docs/                      decisions, known issues, roadmap
-.github/workflows/         the update workflow
+docs/                      architecture, data dictionary, methods, decisions, known issues, roadmap
+.github/workflows/         fetch_data.yml (daily update), probe_capacity.yml (manual probe)
 ```
 
 ## Documentation
 
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how it runs: schedule, workflow, scripts, which script writes which file, what happens when a source fails, where to look when something looks wrong
+- [docs/DATA_DICTIONARY.md](docs/DATA_DICTIONARY.md): every data file, field by field
+- [docs/METHODS.md](docs/METHODS.md): how each number on the page is calculated, tab by tab
 - [docs/DECISIONS.md](docs/DECISIONS.md): what was decided and why
 - [docs/KNOWN_ISSUES.md](docs/KNOWN_ISSUES.md): open problems
 - [docs/ROADMAP.md](docs/ROADMAP.md): next steps
