@@ -54,10 +54,23 @@ A run for a date range can be started by hand: *Actions → Daily Power Flows Fe
 
 The page counts visits with **GoatCounter** (`konpappas.goatcounter.com`): one script line just before `</body>` in `index.html`. No cookies are set and no consent banner is needed. The owner's own visits are excluded through the hub (`#toggle-goatcounter`). See `docs/DECISIONS.md`, D45.
 
+## Styles (Tailwind)
+
+The page does not use the Tailwind play CDN: its CSS is built in advance into `css/tailwind.css` (Tailwind 3.4.17, `docs/DECISIONS.md`, D55). Any change that adds or changes a class in `index.html` or `dashboard.js` must rebuild it in the same batch:
+
+```
+npx tailwindcss@3.4.17 -c tailwind.config.js -i css/tailwind.in.css -o css/tailwind.css --minify
+```
+
+Classes are written whole in the code (never pieced together, like `'text-' + colour`), so that the build finds them.
+
 ## Repository layout
 
 ```
 index.html                 page (Tailwind + Chart.js)
+css/tailwind.css           the page's Tailwind CSS, built in advance (H11, D55)
+css/tailwind.in.css        input of the build
+tailwind.config.js         build settings: scans index.html and dashboard.js, reads the accent from index.html
 dashboard.js               page logic, texts in English and Greek, methodology
 scripts/update_flows.py    data pipeline (Python)
 scripts/analysis.py        interconnection analysis

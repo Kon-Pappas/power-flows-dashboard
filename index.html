@@ -4,12 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title id="pageTitle">Greek Power Flows Analytics</title>
-    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <!-- H11 / D55: έτοιμο CSS της Tailwind 3.4.17 (css/tailwind.css) αντί για το play CDN -->
+    <link rel="stylesheet" href="css/tailwind.css">
     <script>
         // ΕΝΑ σημείο για το accent της σελίδας (D02: cyan, όπως ορίστηκε για το Flows στο BigHydro D23).
-        // Αλλάζεις μόνο αυτές τις τιμές. Tailwind: acc-200…acc-500.
+        // Αλλάζεις μόνο αυτές τις τιμές και ξαναχτίζεις το css/tailwind.css (H11). Tailwind: acc-200…acc-500.
         window.ACCENT = { 200: '#a5f3fc', 300: '#67e8f9', 400: '#22d3ee', 500: '#06b6d4' };
-        tailwind.config = { theme: { extend: { colors: { acc: window.ACCENT } } } };
         document.documentElement.style.setProperty('--acc', window.ACCENT[400]);
     </script>
     <!-- D20: Chart.js κλειδωμένο στην 4.5.1 (όπως live)· το plugin datalabels αφαιρέθηκε (δεν χρησιμοποιούνταν) -->
