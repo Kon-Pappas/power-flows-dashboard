@@ -15,6 +15,11 @@ on:
         required: false
         type: string
 
+# K13: ένα τρέξιμο τη φορά· ένα χειροκίνητο που πέφτει πάνω στο των 07:02 περιμένει (δεν ακυρώνεται), αντί να αποτύχει στο git push
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+
 jobs:
   update-data:
     runs-on: ubuntu-latest
@@ -59,4 +64,5 @@ jobs:
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action Fetcher"
           git add data/   # D46: all data files, monthly ones included (does not fail if one is missing)
-          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update power flows data" && git push)
+          # K08: ώρα Αθήνας στο μήνυμα, για να ταιριάζει ένα commit με το τρέξιμό του
+          git diff --quiet && git diff --staged --quiet || (git commit -m "Auto-update power flows data ($(TZ=Europe/Athens date '+%Y-%m-%d %H:%M') Athens)" && git push)
