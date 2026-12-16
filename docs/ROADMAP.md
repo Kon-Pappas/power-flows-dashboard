@@ -26,6 +26,7 @@ Order of work for aligning this dashboard with the hub house style (live-greekpo
 
 - H07 market vs SCADA clock (Flows done, D33); H06 mobile secondary box, which includes H01 (no divider) and H05 (pill in the box): Flows done (D29), BESS done, live-greekpower to do; H02 short header labels on mobile; conventions C01 (titles and casing) and C02 (no all-caps labels) (see `KNOWN_ISSUES.md`)
 - ~~H11 prebuilt Tailwind CSS instead of the play CDN~~: Flows done (batch 38, D55)
+- ~~Open K items (K08, K09, K10, K13, K14) and the last mention of the exchange in the methodology~~: batch 40, D57
 - ~~H10 reference documentation (`docs/ARCHITECTURE.md`, `DATA_DICTIONARY.md`, `METHODS.md`)~~: Flows done (batch 39, D56)
 - C03 hub link "Greek Energy Hub" and GoatCounter visit counting: Flows done (batch 27, D45); the other repositories in their own threads
 
@@ -86,3 +87,4 @@ Order of work for aligning this dashboard with the hub house style (live-greekpo
 
 ## Later
 
+Nothing planned: the repository is in maintenance (fixes only).

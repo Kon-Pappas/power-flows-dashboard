@@ -1,15 +1,10 @@
 # Known issues
 
-Open problems found in the review of 19 October 2026, when the alignment with the other hub dashboards began. Each item says what is wrong, why it matters and where it is planned (see `ROADMAP.md`). Resolved items are moved to `DECISIONS.md` (K02 → D12, D14; K06 → D15; K12 → D17; K01 → D20; K05 → D21; K04 → D22; K07 → D26; K11 → D33). Issues that concern **every hub page** are listed separately at the end, so they can be fixed in all repositories at once.
+Open problems found in the review of 19 October 2026, when the alignment with the other hub dashboards began. Each item says what is wrong, why it matters and where it is planned (see `ROADMAP.md`). Resolved items are moved to `DECISIONS.md` (K02 → D12, D14; K06 → D15; K12 → D17; K01 → D20; K05 → D21; K04 → D22; K07 → D26; K11 → D33; K08, K09, K10, K13, K14 → D57). Issues that concern **every hub page** are listed separately at the end, so they can be fixed in all repositories at once.
 
 | # | Issue | Why it matters | Plan |
 |---|---|---|---|
 | K03 | ~~All data live in one file, `historical_flows.json`, downloaded whole on every first visit~~ — **resolved 15 Nov 2026 (D46, D48):** monthly files; a first visit downloads ≈41 KB gzip (manifest, core, current month) instead of ≈233 KB, and this no longer grows with the history except the core (≈43 KB a year) | — | Measured in every run by `scripts/data_size.py` |
-| K08 | Commit messages are generic and carry no Athens time | Harder to match a commit to a run (live-greekpower D08) | Low priority |
-| K09 | Right after batch 1 is uploaded, `data/meta.json` does not exist until the first run, so the header shows "–" | Cosmetic, one day at most | Resolved by one manual run of the workflow |
-| K10 | The page keeps the old completeness rule as a fallback for days without `Flags.complete` (D13) | Two definitions exist until every day has the flag; after the first run following batch 3 the fallback is never used | Remove with the data contract (Phase 4) |
-| K13 | The workflow has no `concurrency` group | A manual run that overlaps the 07:02 run fails at `git push` (the data of that run are lost, the stored data stay as they were) | Add `concurrency: { group: update-data, cancel-in-progress: false }`, as in Gas-Power, in the next batch that touches the workflow; until then, start manual runs away from 07:02 |
-| K14 | A normal run takes its 5 days from the runner's clock (UTC), not from Athens (`dates_from_env()`) | Only a run without dates between 00:00 and 02:00 / 03:00 Athens time would miss the new Greek day; the 07:02 run is not affected | Low priority: use `datetime.now(ATHENS)` |
 
 ## Hub-wide issues
 

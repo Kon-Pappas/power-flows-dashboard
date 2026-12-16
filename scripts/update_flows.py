@@ -1031,7 +1031,7 @@ def dates_from_env():
         dates_to_fetch = [(start_dt + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(delta.days + 1)]
         log(f"--- Χειροκίνητη εκτέλεση για {len(dates_to_fetch)} ημέρες: από {start_env} έως {end_env} ---")
     else:
-        dates_to_fetch = [(datetime.now() - timedelta(days=i)).strftime("%Y-%m-%d") for i in range(4, -1, -1)]
+        dates_to_fetch = [(datetime.now(ATHENS) - timedelta(days=i)).strftime("%Y-%m-%d") for i in range(4, -1, -1)]   # K14: ημέρες Ελλάδας
         log("--- Κανονική εκτέλεση (τελευταίες 5 ημέρες) ---")
     return dates_to_fetch
 

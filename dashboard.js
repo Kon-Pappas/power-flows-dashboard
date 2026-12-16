@@ -20,36 +20,15 @@ let transitNettingOn = false;
 let currentDayData = null;
 let globalArbitrageData = {}; 
 
-// ---- Έλεγχος πληρότητας δεδομένων ------------------------------------
-const MAX_ZERO_PRICE_HOURS = 12;
-
-function priceSeriesOk(arr) {
-    if (!arr || arr.length < 23 || arr.length > 25) return false;   // ημέρες 23 / 24 / 25 ωρών (D26)
-    if (arr.some(v => v === null || v === undefined || Number.isNaN(v))) return false;
-    return arr.filter(v => v === 0).length <= MAX_ZERO_PRICE_HOURS;
-}
-
+// ---- Πληρότητα δεδομένων ------------------------------------------------
+// Ο ΜΟΝΑΔΙΚΟΣ ορισμός της πλήρους ημέρας είναι στο Python (D13, Flags.complete)· η σελίδα μόνο τον διαβάζει.
+// Ο παλιός τοπικός κανόνας (για ημέρες χωρίς το πεδίο) αφαιρέθηκε στο batch 40 (K10): όλες οι ημέρες έχουν Flags.
 function hasScada(day) {
-    if (day.Flags && typeof day.Flags.scada === 'boolean') return day.Flags.scada;
-    return day.Hourly.some(h => (h.SCADA_Net || 0) !== 0);
+    return !!(day && day.Flags && day.Flags.scada);
 }
 
-function hasPrices(day) {
-    const H = day.Hourly;
-    const col = k => H.map(h => h[k]);
-    if (!priceSeriesOk(col('MCP_GR'))) return false;
-    const usesBG = H.some(h => (h.SCADA_BG || 0) !== 0);
-    const usesIT = H.some(h => (h.SCADA_IT || 0) !== 0);
-    if (usesBG && !priceSeriesOk(col('MCP_BG'))) return false;
-    if (usesIT && !priceSeriesOk(col('MCP_IT'))) return false;
-    return true;
-}
-
-// Η πληρότητα υπολογίζεται στο Python (D13, Flags.complete). Ο τοπικός κανόνας από πάνω μένει
-// μόνο για ημέρες που δεν έχουν ακόμη το πεδίο (πριν από την πρώτη εκτέλεση μετά το batch 3· K10).
 function dayComplete(day) {
-    if (day && day.Flags && typeof day.Flags.complete === 'boolean') return day.Flags.complete;
-    return hasScada(day) && hasPrices(day);
+    return !!(day && day.Flags && day.Flags.complete);
 }
 
 function updateDataNotice(dayData) {
@@ -480,7 +459,7 @@ const methodologyData = {
                 title: "Daily arbitrage",
                 items: [
                     ["Pricing Logic & Valuation:", "all five borders are valued at the Greek day-ahead price: the value of the flow for the Greek market. The congestion rent (flow × price difference), which accrues to the two transmission operators, is shown separately in By country and Interconnector day, so it is not mixed into the cash flow. Change of 13 Nov 2026: until then Bulgaria and Italy were valued at the mean of the two prices, which included half of the congestion rent; the whole history is recalculated with the Greek price."],
-                    ["Sign Convention:", "following ENEX standards, red denotes exports and yellow denotes imports. Exporting energy generates positive cash flow (+); importing represents a cost (–)."],
+                    ["Sign Convention:", "red denotes exports and yellow denotes imports, in every chart and table of the page. Exporting energy generates positive cash flow (+); importing represents a cost (–)."],
                     ["Optional Transit Adjustment (Bulgaria ↔ Italy):", "a toggle lets you view cash flow with simultaneous, opposite-direction Bulgaria–Italy flows (transit through Greece) priced once, in the dominant direction, instead of twice. Physical import/export volumes (MWh) are never altered by this toggle — only the cash-flow calculation.", "m-transit"],
                     ["Zero flow:", "on a day when a line is at zero, a note on the country's card gives its period at zero, or the hour the flow resumed."]
                 ]
@@ -566,7 +545,7 @@ const methodologyData = {
                 title: "Ημερήσιο arbitrage",
                 items: [
                     ["Λογική τιμολόγησης & αποτίμησης:", "και τα πέντε σύνορα αποτιμώνται με την τιμή της ελληνικής αγοράς επόμενης ημέρας: η αξία της ροής για την ελληνική αγορά. Το έσοδο συμφόρησης (ροή × διαφορά τιμών), που αποδίδεται στους δύο διαχειριστές, δείχνεται χωριστά στα «Ανά χώρα» και «Ημέρα διασυνδέσεων», ώστε να μην ανακατεύεται με το ταμείο. Αλλαγή της 13ης Νοε 2026: μέχρι τότε η Βουλγαρία και η Ιταλία αποτιμώνταν με τον μέσο όρο των δύο τιμών, που περιείχε το μισό έσοδο συμφόρησης· όλο το ιστορικό ξαναϋπολογίζεται με την τιμή της Ελλάδας."],
-                    ["Σύμβαση προσήμων:", "σύμφωνα με τα πρότυπα του ENEX, το κόκκινο αντιστοιχεί σε Εξαγωγές και το κίτρινο σε Εισαγωγές. Η εξαγωγή ενέργειας παράγει θετικό ταμείο (+), η εισαγωγή αντιπροσωπεύει κόστος (–)."],
+                    ["Σύμβαση προσήμων:", "το κόκκινο αντιστοιχεί σε Εξαγωγές και το κίτρινο σε Εισαγωγές, σε όλα τα γραφήματα και τους πίνακες της σελίδας. Η εξαγωγή ενέργειας παράγει θετικό ταμείο (+), η εισαγωγή αντιπροσωπεύει κόστος (–)."],
                     ["Προαιρετική προσαρμογή transit (Βουλγαρία ↔ Ιταλία):", "ένας διακόπτης επιτρέπει να δείτε το ταμείο με τις ταυτόχρονες, αντίθετες ροές Βουλγαρίας-Ιταλίας (transit μέσω Ελλάδας) να τιμολογούνται μία φορά, στην κατεύθυνση που υπερισχύει, αντί για δύο. Οι φυσικοί όγκοι εισαγωγών/εξαγωγών (MWh) δεν αλλάζουν ποτέ από αυτόν τον διακόπτη — μόνο ο υπολογισμός του ταμείου.", "m-transit"],
                     ["Μηδενική ροή:", "την ημέρα που μια γραμμή είναι στο μηδέν, μια σημείωση στην κάρτα της χώρας δίνει το διάστημα στο μηδέν ή την ώρα που επανήλθε η ροή."]
                 ]

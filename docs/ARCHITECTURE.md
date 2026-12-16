@@ -23,7 +23,7 @@ cron-job.org ──(workflow_dispatch)──► GitHub Actions: fetch_data.yml
 ```
 
 - **No server and no database.** The data are plain JSON files under `data/`; every update is a git commit by
-  "GitHub Action Fetcher" with the message `Auto-update power flows data`. GitHub Pages serves the page and the files
+  "GitHub Action Fetcher" with the message `Auto-update power flows data (YYYY-MM-DD HH:MM Athens)`, the Athens time of the run (D57). GitHub Pages serves the page and the files
   together.
 - **One pipeline.** Everything that is fetched and calculated runs inside one call of `scripts/update_flows.py`, which
   imports `analysis.py` and `split_data.py`. The page draws; the only figures it calculates itself are the daily
@@ -51,8 +51,8 @@ and NTC, and stays incomplete until its SCADA appears.
 `UPDATE_TIME_ATHENS = (7, 2)` with the Athens time zone, so it stays right across the clock changes (D06). If the time
 in cron-job.org changes, this constant must change with it.
 
-The workflow has no `concurrency` group: a manual run that overlaps the 07:02 run can fail at `git push` (K13). Start
-manual runs well away from 07:02.
+The workflow has the `concurrency` group `update-data`, without cancelling (D57): a manual run that coincides with the
+07:02 run waits for it instead of failing at `git push`.
 
 ## 3. The workflow, step by step
 
@@ -63,7 +63,7 @@ manual runs well away from 07:02.
    `data/`). If any check fails, the job stops here and nothing is fetched or committed.
 2. `scripts/update_flows.py` with `ENTSOE_TOKEN` (repository secret), `START_DATE` and `END_DATE`.
 3. `scripts/data_size.py || true`: prints how much a visitor downloads (D32). Information only, never fails the run.
-4. `git add data/` and, if anything changed, commit and push.
+4. `git add data/` and, if anything changed, commit (with the Athens time in the message) and push.
 
 ## 4. The script and the files it writes
 
@@ -71,7 +71,7 @@ manual runs well away from 07:02.
 
 1. **Dates** (`dates_from_env()`, D28): with *Start Date* and *End Date*, every day of the range; with *Start Date*
    only, from it to today (Athens); with *End Date* only, the date is ignored and the run is a normal one; with
-   neither, the last 5 days (from the runner's clock, K14).
+   neither, the last 5 days, counted on the Greek calendar (D57).
 2. **Load** the stored history: `split_data.load_days()` reads every `data/months/YYYY-MM.json`. A file that cannot be
    read stops the run before anything is written (D09).
 3. **NTC** for all dates of the run: `prefetch_ntc()` asks ENTSO-E once per border and direction for every block of
@@ -139,7 +139,7 @@ month files and rewrites facts, core and manifest; `meta.json` is left as it is.
    lines starting with `→` say what was kept from the stored data or taken from ADMIE; the summary at the end gives
    each date `OK` or `ΕΛΛΙΠΕΣ`.
 2. **The day picker:** a day marked ⚠ is incomplete (`Flags.complete` is false). The page never decides completeness
-   itself (D13; one fallback for very old rows, K10).
+   itself (D13, D57).
 3. **The day's row** in `data/months/YYYY-MM.json` (one day per line): `Flags` says what is missing; `PriceSrc` says
    which Greek price hours came from ADMIE.
 4. **A missing sentence or chart line** on *Interconnector day*: the facts of the day in `data/facts/YYYY-MM.json`, and
