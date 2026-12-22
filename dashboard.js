@@ -441,6 +441,10 @@ const methodologyData = {
             },
             {
                 title: "Daily ISP vs SCADA",
+                shortItems: [
+                    ["What it shows:", "the day's net flow per border: the schedule (ISP, final after intraday trading) next to the measured flow (SCADA). Positive = imports, negative = exports."],
+                    ["Zero flow:", "when a line is at zero all day, a note gives its period at zero."]
+                ],
                 items: [
                     ["ISP vs SCADA:", "ISP is the cross-border schedule (final, after intraday trading); SCADA is what was actually measured. Differences between them are expected and can reflect intraday re-dispatch or last-minute constraint activity."],
                     ["ISP Schedule Selection:", "cross-border totals per country, and the hourly schedule, are taken from ADMIE's \"Total Market CBS (+XBID)\" section, the final schedule after intraday trading, per country (without the flow to Crete)."],
@@ -449,6 +453,9 @@ const methodologyData = {
             },
             {
                 title: "Hourly profiles",
+                shortItems: [
+                    ["What it shows:", "the net flow hour by hour, scheduled and measured, with the day-ahead prices of Greece, Bulgaria and Italy as context."]
+                ],
                 items: [
                     ["Hourly Resolution:", "flows and prices are shown as hourly values; ADMIE's underlying schedule data is quarter-hourly and is averaged to each hour."],
                     ["Prices Shown:", "Day-Ahead Market Clearing Prices for Greece, Bulgaria and Italy, as context next to the physical flows."],
@@ -457,6 +464,10 @@ const methodologyData = {
             },
             {
                 title: "Daily arbitrage",
+                shortItems: [
+                    ["Cash flow:", "measured flow × Greek day-ahead price on every border: exports earn (+), imports cost (–). Red = exports, yellow = imports."],
+                    ["Transit:", "an optional switch values simultaneous, opposite Bulgaria–Italy flows once instead of twice; the volumes do not change."]
+                ],
                 items: [
                     ["Pricing Logic & Valuation:", "all five borders are valued at the Greek day-ahead price: the value of the flow for the Greek market. The congestion rent (flow × price difference), which accrues to the two transmission operators, is shown separately in By country and Interconnector day, so it is not mixed into the cash flow. Change of 13 Nov 2026: until then Bulgaria and Italy were valued at the mean of the two prices, which included half of the congestion rent; the whole history is recalculated with the Greek price."],
                     ["Sign Convention:", "red denotes exports and yellow denotes imports, in every chart and table of the page. Exporting energy generates positive cash flow (+); importing represents a cost (–)."],
@@ -466,6 +477,9 @@ const methodologyData = {
             },
             {
                 title: "MTD position",
+                shortItems: [
+                    ["Month to date:", "the daily cash flows of the month added up, complete days only; incomplete days are listed and left out."]
+                ],
                 items: [
                     ["Complete days only:", "only complete days (SCADA present and usable prices) count toward Month-to-Date totals, Best/Worst Day and averages. Incomplete days are listed and excluded so they can't distort the monthly picture."],
                     ["Zero flow:", "a note gives, per line, the days at zero within the month you are looking at."]
@@ -473,6 +487,10 @@ const methodologyData = {
             },
             {
                 title: "By country",
+                shortItems: [
+                    ["Cash flow by country:", "the arbitrage rule summed by week and by month over the whole period, with each line's highest hourly flow."],
+                    ["Saturation (Bulgaria, Italy):", "share of hours with a price difference of at least 1 €/MWh, the congestion rent (estimate) and how much of the schedule passed physically."]
+                ],
                 items: [
                     ["Cash flow:", "exports minus imports per country for every complete day: measured flow (SCADA) × price, at the Greek price for all five borders, as in the arbitrage tab. Totals by month and by week (Monday to Sunday) are computed by the pipeline."],
                     ["Selecting a country:", "tap a country in the list: the other countries fade, its cumulative cash flow appears on the right axis, and its details appear under the chart."],
@@ -483,6 +501,10 @@ const methodologyData = {
             },
             {
                 title: "Interconnector day",
+                shortItems: [
+                    ["Coupling:", "an hour is decoupled when the price difference is at least 1 €/MWh; the card gives the decoupled windows, the congestion rent (estimate) and how much of the transfer capacity (NTC) the schedule took."],
+                    ["Hour by hour:", "bars = measured flow, white line = schedule, grey dashed line = NTC; decoupled hours are shaded. Today shows only prices and NTC until the measurement arrives."]
+                ],
                 items: [
                     ["Coupling:", "measured on every quarter-hour of the day-ahead market. An hour counts as decoupled (saturated) when the mean price difference over its decoupled quarter-hours is at least 1 €/MWh (GR–IT keeps a permanent gap of a few cents)."],
                     ["Today:", "before the measurement arrives, the card shows only what is final: day-ahead prices and the transfer capacity (NTC)."],
@@ -496,6 +518,9 @@ const methodologyData = {
             },
             {
                 title: "Limitations",
+                shortItems: [
+                    ["Nature:", "estimates from open, provisional data (SCADA may be revised); not settlement figures, and not an official position of ADMIE, ENTSO-E or any other organisation."]
+                ],
                 items: [
                     ["Data:", "SCADA is published as provisional by ADMIE and may be revised. ISP is a schedule, not a measurement of physical delivery."],
                     ["Valuation:", "the arbitrage cash flow values every border at the Greek price, not bilateral settlement, and does not reflect transmission fees or individual contracts. The congestion rent is an estimate from public data, not the amount the system operators actually collect."],
@@ -527,6 +552,10 @@ const methodologyData = {
             },
             {
                 title: "Ημερήσια ροή (ISP vs SCADA)",
+                shortItems: [
+                    ["Τι δείχνει:", "την καθαρή ροή της ημέρας ανά σύνορο: το πρόγραμμα (ISP, τελικό μετά τις ενδοημερήσιες συναλλαγές) δίπλα στη μετρημένη ροή (SCADA). Θετικό = εισαγωγές, αρνητικό = εξαγωγές."],
+                    ["Μηδενική ροή:", "όταν μια γραμμή είναι στο μηδέν όλη τη μέρα, μια σημείωση δίνει το διάστημα στο μηδέν."]
+                ],
                 items: [
                     ["ISP έναντι SCADA:", "το ISP είναι το διασυνοριακό πρόγραμμα (τελικό, μετά τις ενδοημερήσιες συναλλαγές)· το SCADA είναι η πραγματική μέτρηση. Διαφορές ανάμεσά τους είναι αναμενόμενες και μπορεί να αντανακλούν ενδοημερήσια ανακατανομή ή ενεργοποίηση περιορισμών της τελευταίας στιγμής."],
                     ["Επιλογή προγράμματος ISP:", "τα σύνολα ανά χώρα και το ωριαίο πρόγραμμα λαμβάνονται από την ενότητα «Total Market CBS (+XBID)» του ΑΔΜΗΕ, το τελικό πρόγραμμα μετά τις ενδοημερήσιες συναλλαγές, ανά χώρα (χωρίς τη ροή προς Κρήτη)."],
@@ -535,6 +564,9 @@ const methodologyData = {
             },
             {
                 title: "Ωριαία προφίλ",
+                shortItems: [
+                    ["Τι δείχνει:", "την καθαρή ροή ώρα με την ώρα, προγραμματισμένη και μετρημένη, με τις τιμές ημερήσιας αγοράς Ελλάδας, Βουλγαρίας και Ιταλίας ως πλαίσιο."]
+                ],
                 items: [
                     ["Ωριαία ανάλυση:", "οι ροές και οι τιμές εμφανίζονται ως ωριαίες τιμές· τα υποκείμενα δεδομένα προγράμματος του ΑΔΜΗΕ είναι τεταρτωριαία και υπολογίζεται ο μέσος όρος τους ανά ώρα."],
                     ["Τιμές που εμφανίζονται:", "Τιμές Εκκαθάρισης Ημερήσιας Αγοράς για Ελλάδα, Βουλγαρία και Ιταλία, ως πλαίσιο δίπλα στις φυσικές ροές."],
@@ -543,6 +575,10 @@ const methodologyData = {
             },
             {
                 title: "Ημερήσιο arbitrage",
+                shortItems: [
+                    ["Ταμείο:", "μετρημένη ροή × τιμή ημερήσιας αγοράς της Ελλάδας σε κάθε σύνορο: οι εξαγωγές φέρνουν έσοδο (+), οι εισαγωγές κόστος (–). Κόκκινο = εξαγωγές, κίτρινο = εισαγωγές."],
+                    ["Transit:", "ένας προαιρετικός διακόπτης αποτιμά μία φορά, αντί για δύο, τις ταυτόχρονες αντίθετες ροές Βουλγαρίας–Ιταλίας· οι όγκοι δεν αλλάζουν."]
+                ],
                 items: [
                     ["Λογική τιμολόγησης & αποτίμησης:", "και τα πέντε σύνορα αποτιμώνται με την τιμή της ελληνικής αγοράς επόμενης ημέρας: η αξία της ροής για την ελληνική αγορά. Το έσοδο συμφόρησης (ροή × διαφορά τιμών), που αποδίδεται στους δύο διαχειριστές, δείχνεται χωριστά στα «Ανά χώρα» και «Ημέρα διασυνδέσεων», ώστε να μην ανακατεύεται με το ταμείο. Αλλαγή της 13ης Νοε 2026: μέχρι τότε η Βουλγαρία και η Ιταλία αποτιμώνταν με τον μέσο όρο των δύο τιμών, που περιείχε το μισό έσοδο συμφόρησης· όλο το ιστορικό ξαναϋπολογίζεται με την τιμή της Ελλάδας."],
                     ["Σύμβαση προσήμων:", "το κόκκινο αντιστοιχεί σε Εξαγωγές και το κίτρινο σε Εισαγωγές, σε όλα τα γραφήματα και τους πίνακες της σελίδας. Η εξαγωγή ενέργειας παράγει θετικό ταμείο (+), η εισαγωγή αντιπροσωπεύει κόστος (–)."],
@@ -552,6 +588,9 @@ const methodologyData = {
             },
             {
                 title: "Μηνιαία σωρευτική θέση (MTD)",
+                shortItems: [
+                    ["Από την αρχή του μήνα:", "το άθροισμα των ημερήσιων ταμείων του μήνα, μόνο πλήρεις ημέρες· οι ελλιπείς αναφέρονται και μένουν έξω."]
+                ],
                 items: [
                     ["Μόνο πλήρεις ημέρες:", "μόνο πλήρεις ημέρες (με διαθέσιμο SCADA και χρησιμοποιήσιμες τιμές) μετράνε στα σωρευτικά μηνιαία σύνολα, στο Best/Worst Day και στους μέσους όρους. Οι ελλιπείς ημέρες αναφέρονται και εξαιρούνται, ώστε να μην αλλοιώνουν τη μηνιαία εικόνα."],
                     ["Μηδενική ροή:", "μια σημείωση δίνει, ανά γραμμή, τις ημέρες στο μηδέν μέσα στον μήνα που βλέπετε."]
@@ -559,6 +598,10 @@ const methodologyData = {
             },
             {
                 title: "Ανά χώρα",
+                shortItems: [
+                    ["Ταμείο ανά χώρα:", "ο κανόνας του arbitrage αθροισμένος ανά εβδομάδα και ανά μήνα σε όλη την περίοδο, με τη μέγιστη ωριαία ροή κάθε γραμμής."],
+                    ["Κορεσμός (Βουλγαρία, Ιταλία):", "ποσοστό ωρών με διαφορά τιμής από 1 €/MWh και πάνω, το έσοδο συμφόρησης (εκτίμηση) και πόσο από το πρόγραμμα πέρασε φυσικά."]
+                ],
                 items: [
                     ["Ταμείο:", "εξαγωγές μείον εισαγωγές ανά χώρα για κάθε πλήρη ημέρα: μετρημένη ροή (SCADA) × τιμή, με την τιμή της Ελλάδας και για τα πέντε σύνορα, όπως στο arbitrage. Τα σύνολα ανά μήνα και ανά εβδομάδα (Δευτέρα–Κυριακή) τα υπολογίζει η ροή δεδομένων."],
                     ["Επιλογή χώρας:", "πατήστε μια χώρα στη λίστα: οι υπόλοιπες σβήνουν, εμφανίζεται το σωρευτικό ταμείο της στον δεξιό άξονα, και κάτω από το γράφημα οι λεπτομέρειές της."],
@@ -569,6 +612,10 @@ const methodologyData = {
             },
             {
                 title: "Ημέρα διασυνδέσεων",
+                shortItems: [
+                    ["Σύζευξη:", "μια ώρα είναι αποσυζευγμένη όταν η διαφορά τιμής είναι τουλάχιστον 1 €/MWh· η κάρτα δίνει τα διαστήματα αποσύζευξης, το έσοδο συμφόρησης (εκτίμηση) και πόσο από την ικανότητα μεταφοράς (NTC) πήρε το πρόγραμμα."],
+                    ["Ώρα με την ώρα:", "μπάρες = μετρημένη ροή, λευκή γραμμή = πρόγραμμα, γκρι διακεκομμένη = NTC· οι αποσυζευγμένες ώρες είναι σκιασμένες. Η σημερινή ημέρα δείχνει μόνο τιμές και NTC μέχρι να έρθει η μέτρηση."]
+                ],
                 items: [
                     ["Σύζευξη:", "μετριέται σε κάθε τέταρτο της αγοράς επόμενης ημέρας. Μια ώρα μετρά ως αποσυζευγμένη (κορεσμός) όταν η μέση διαφορά τιμής στα αποσυζευγμένα τέταρτά της είναι τουλάχιστον 1 €/MWh (η ΕΛ–ΙΤ κρατά μια μόνιμη διαφορά λίγων λεπτών)."],
                     ["Σήμερα:", "πριν έρθει η μέτρηση, η κάρτα δείχνει μόνο ό,τι είναι οριστικό: τις τιμές της αγοράς επόμενης ημέρας και την ικανότητα μεταφοράς (NTC)."],
@@ -582,6 +629,9 @@ const methodologyData = {
             },
             {
                 title: "Περιορισμοί",
+                shortItems: [
+                    ["Φύση:", "εκτιμήσεις από ανοιχτά, προσωρινά δεδομένα (το SCADA μπορεί να αναθεωρηθεί)· όχι ποσά διακανονισμού, και όχι επίσημη θέση του ΑΔΜΗΕ, του ENTSO-E ή άλλου οργανισμού."]
+                ],
                 items: [
                     ["Δεδομένα:", "το SCADA δημοσιεύεται ως προσωρινό από τον ΑΔΜΗΕ και μπορεί να αναθεωρηθεί. Το ISP είναι πρόγραμμα, όχι μέτρηση πραγματικής παράδοσης."],
                     ["Αποτίμηση:", "το ταμείο του arbitrage αποτιμά κάθε σύνορο με την τιμή της Ελλάδας, όχι με διμερή διακανονισμό, και δεν αντανακλά τέλη μεταφοράς ή μεμονωμένα συμβόλαια. Το έσοδο συμφόρησης είναι εκτίμηση από δημόσια δεδομένα, όχι το ποσό που εισπράττουν πράγματι οι διαχειριστές."],
@@ -616,11 +666,11 @@ function renderMethodology() {
     const d = methodologyData[currentLang] || methodologyData.en;
 
     let html = `<p class="mb-5">${escapeHtml(methodologyMode === 'short' ? d.introShort : d.introDetailed)}</p>`;
-    if (methodologyMode === 'short') {
-        html += renderMethodologySection(d.sections[0], d.sections[0].shortItems);
-    } else {
-        d.sections.forEach((sec, i) => { html += renderMethodologySection({ ...sec, _id: `msec-${i}` }, sec.items); });
-    }
+    // H06 / D60: η Σύντομη έχει κι αυτή μία ενότητα ανά tab (shortItems)· ίδια id και στις δύο εκδοχές, ώστε να κρατιέται η ενότητα
+    d.sections.forEach((sec, i) => {
+        const items = methodologyMode === 'short' ? sec.shortItems : sec.items;
+        if (items && items.length) html += renderMethodologySection({ ...sec, _id: `msec-${i}` }, items);
+    });
     bodyEl.innerHTML = html;
 
     const shortBtn = document.getElementById('modalModeShortBtn');
@@ -635,6 +685,11 @@ function renderMethodology() {
 
 // Η ενότητα της Αναλυτικής για κάθε tab (D30): η σειρά των ενοτήτων είναι ίδια σε ελληνικά και αγγλικά
 const METHOD_SECTION_OF_TAB = { totals: 1, hourly: 2, arbitrage: 3, mtd: 4, country: 5, sat: 6 };
+
+function scrollToTabSection() {
+    if (typeof currentTab === 'undefined') return;
+    scrollModalTo(document.getElementById(`msec-${METHOD_SECTION_OF_TAB[currentTab]}`));
+}
 
 // Μετακινεί το σώμα του παραθύρου ώστε το στοιχείο να είναι στην κορυφή του, αμέσως (χωρίς χρονοκαθυστέρηση)
 function scrollModalTo(el) {
@@ -651,10 +706,8 @@ function setMethodologyMode(mode) {
     const bodyEl = document.getElementById('modalBody');
     if (bodyEl) bodyEl.scrollTop = 0;
     renderMethodology();
-    // D30: η «Αναλυτική» ανοίγει κατευθείαν στην ενότητα του tab που βλέπει ο επισκέπτης
-    if (mode === 'detailed' && typeof currentTab !== 'undefined') {
-        scrollModalTo(document.getElementById(`msec-${METHOD_SECTION_OF_TAB[currentTab]}`));
-    }
+    // D30, D60 (H06): και οι δύο εκδοχές μένουν στην ενότητα του tab που βλέπει ο επισκέπτης
+    scrollToTabSection();
 }
 
 // Χρωματική παλέτα χωρίς επικάλυψη με τα KPIs

@@ -426,10 +426,12 @@
 
         // Ανοίγει τη Μεθοδολογία· με άγκυρα: στην αναλυτική μορφή, στην αντίστοιχη ενότητα (D16, όπως live D40)
         function openMethodology(anchor) {
-            if (anchor && typeof methodologyMode !== 'undefined') methodologyMode = 'detailed';
+            // D60 (H06): το κουμπί ανοίγει τη Σύντομη στην ενότητα του tab· ένας σύνδεσμος με anchor ανοίγει την Αναλυτική εκεί (D30)
+            if (typeof methodologyMode !== 'undefined') methodologyMode = anchor ? 'detailed' : 'short';
             toggleModal(true);
             document.getElementById('modalBody').scrollTop = 0;
             if (anchor) scrollModalTo(document.getElementById(anchor));   // άμεσα (D30)
+            else if (typeof scrollToTabSection === 'function') scrollToTabSection();
         }
 
         document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggleModal(false); });
