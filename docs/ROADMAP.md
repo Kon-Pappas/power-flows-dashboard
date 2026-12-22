@@ -24,7 +24,7 @@ Order of work for aligning this dashboard with the hub house style (live-greekpo
 
 ## Hub-wide (all repositories in one pass)
 
-- H07 market vs SCADA clock (Flows done, D33); H06 mobile secondary box, which includes H01 (no divider) and H05 (pill in the box): Flows done (D29), BESS done, live-greekpower to do; H02 short header labels on mobile; conventions C01 (titles and casing) and C02 (no all-caps labels) (see `KNOWN_ISSUES.md`)
+- H12 market vs SCADA clock (Flows done, D33; was H07 here until 21 Dec 2026); H07 desktop tabs over the full width (Flows done, D52); H08 home link and H09 reload on return: to do in the hub-wide pass; H06 mobile secondary box, which includes H01 (no divider) and H05 (pill in the box): Flows done (D29), BESS done, live-greekpower to do; H02 short header labels on mobile; conventions C01 (titles and casing) and C02 (no all-caps labels) (see `KNOWN_ISSUES.md`)
 - ~~H11 prebuilt Tailwind CSS instead of the play CDN~~: Flows done (batch 38, D55)
 - ~~Open K items (K08, K09, K10, K13, K14) and the last mention of the exchange in the methodology~~: batch 40, D57
 - ~~H10 reference documentation (`docs/ARCHITECTURE.md`, `DATA_DICTIONARY.md`, `METHODS.md`)~~: Flows done (batch 39, D56)
