@@ -2084,8 +2084,50 @@ async function boot() {
         const ov = document.getElementById('loading-overlay');
         ov.classList.add('opacity-0');
         setTimeout(() => { ov.style.display = 'none'; }, 500);
+        bootDone = true;
     } catch (err) { loadFailed(err); }
 }
+
+// ==========================================
+// H09: ΕΠΑΝΑΦΟΡΤΩΣΗ ΔΕΔΟΜΕΝΩΝ ΟΤΑΝ Η ΣΕΛΙΔΑ ΕΠΙΣΤΡΕΦΕΙ ΑΠΟ ΤΟ ΠΑΡΑΣΚΗΝΙΟ (D61, όπως BESS D103)
+// Τα δεδομένα κατεβαίνουν στο boot() και μετά δεν ξαναρωτάμε τον server. Μια καρτέλα που μένει ανοιχτή (ή παγωμένη
+// στο κινητό) θα έδειχνε τα χθεσινά δεδομένα και μια «Επόμενη ενημέρωση» που έχει ήδη περάσει. Εδώ: όταν η καρτέλα
+// ξαναγίνεται ορατή (και κάθε 15 λεπτά όσο είναι ορατή) κατεβαίνει μόνο το μικρό manifest.json· αν το «fetched» είναι
+// νεότερο, ξεχνάμε τους φορτωμένους μήνες, κατεβαίνουν ξανά ο core και οι μήνες της επιλογής και ξαναζωγραφίζονται
+// τα tabs. Η επιλεγμένη ημέρα / μήνας, το tab και η χώρα μένουν όπως ήταν. Αποτυχία (δίκτυο, αρχείο) = σιωπηλά
+// τα παλιά δεδομένα. Χωρίς μήνυμα στον επισκέπτη: αλλάζει μόνο η ώρα στην κεφαλίδα.
+// ==========================================
+const FRESH_CHECK_MS = 15 * 60 * 1000;
+let bootDone = false, lastFreshCheck = Date.now(), freshBusy = false;
+async function refreshIfNewer() {
+    if (!bootDone || freshBusy || Date.now() - lastFreshCheck < FRESH_CHECK_MS) return;
+    freshBusy = true; lastFreshCheck = Date.now();
+    try {
+        const man = await getJSON('data/manifest.json');
+        const cur = manifest && manifest.fetched ? Date.parse(manifest.fetched) : 0;
+        if (!man || !man.fetched || !man.days || !(Date.parse(man.fetched) > cur)) return;     // τίποτα νεότερο
+        const core = await getJSON('data/analysis_core.json').catch(() => null);
+        const old = { manifest, metaData, analysisData, cache: Object.assign({}, monthCache) };
+        Object.keys(monthCache).forEach((m) => { delete monthCache[m]; });
+        manifest = man; metaData = man;
+        if (core) analysisData = Object.assign(core, { days: {}, limits: {} });
+        try {
+            await ensureMonths(pickedMonths());
+        } catch (e) {                                                                   // επιστροφή στα παλιά, όπως ήταν
+            manifest = old.manifest; metaData = old.metaData; analysisData = old.analysisData;
+            Object.keys(monthCache).forEach((m) => { delete monthCache[m]; });
+            Object.assign(monthCache, old.cache);
+            throw e;
+        }
+        updateHeader();
+        fillPickers();                                                                  // κρατά την επιλεγμένη ημέρα / μήνα, προσθέτει τις νέες
+        lastPick = { d: document.getElementById('dateSelect').value, m: document.getElementById('monthSelect').value };
+        renderCharts();
+    } catch (e) { console.warn('H09 refresh', e); } finally { freshBusy = false; }
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshIfNewer(); });
+window.addEventListener('pageshow', (ev) => { if (ev.persisted) refreshIfNewer(); });
+setInterval(() => { if (document.visibilityState === 'visible') refreshIfNewer(); }, FRESH_CHECK_MS);
 
 document.getElementById('dateSelect').addEventListener('change', onPickChange);    // D48: φορτώνει τον μήνα αν χρειάζεται
 document.getElementById('monthSelect').addEventListener('change', onPickChange);

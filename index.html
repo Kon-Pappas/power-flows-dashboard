@@ -129,8 +129,9 @@
                 <!-- ΑΡΙΣΤΕΡΗ ΣΤΗΛΗ -->
                 <div class="flex flex-col items-start w-full md:w-auto">
                     
-                    <!-- BREADCRUMB / BACK BUTTON -->
-                    <a href="https://kon-pappas.github.io/" class="inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-acc-300 transition-colors mb-2.5 group w-fit">
+                    <!-- BREADCRUMB / BACK BUTTON — H08 / D61 (πιλότος του hub): ίδιο εικονίδιο, μέγεθος (14 px κείμενο, 16 px εικονίδιο) και θέση σε όλα τα repo·
+                         περιοχή πατήματος 40 px στο κινητό με αόρατο ::before (το ορατό κουμπί δεν μεγαλώνει)· hover και εστίαση στο accent -->
+                    <a href="https://kon-pappas.github.io/" class="relative inline-flex items-center gap-1.5 text-sm text-slate-400 hover:text-acc-300 focus-visible:text-acc-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-acc-400 focus-visible:ring-offset-2 focus-visible:ring-offset-slate-900 rounded transition-colors mb-2.5 group w-fit before:absolute before:content-[''] before:-inset-x-2 before:-inset-y-2.5 md:before:hidden">
                         <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-4 h-4 group-hover:-translate-x-0.5 transition-transform">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
                         </svg>

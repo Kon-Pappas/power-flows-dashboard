@@ -162,6 +162,11 @@ downloads; steps 2–7 draw the six tabs in order (D03). Files are fetched with 
 the server whether they changed and downloads them again only if they did (D32). Choosing a day or a month in another
 month loads that month's two files.
 
+**Return to the page** (`refreshIfNewer()`, D61, hub item H09): when the tab becomes visible again, and every 15
+minutes while it is visible, the page downloads only `data/manifest.json`; if its `fetched` is newer, the loaded months
+are dropped, `analysis_core.json` and the months of the current choice are downloaded again and the tabs are redrawn.
+The chosen day, month, tab and country stay as they were; a failure leaves the old data on the page.
+
 | Tab | Reads | Calculated in the page |
 |---|---|---|
 | Daily ISP vs SCADA | `Totals`, zero-flow notes from `status.zero_episodes` | nothing |
